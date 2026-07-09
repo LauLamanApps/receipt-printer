@@ -7,8 +7,14 @@ namespace Tests\Unit\LauLaman\ReceiptPrinter\Application;
 use LauLaman\ReceiptPrinter\Application\Printer;
 use LauLaman\ReceiptPrinter\Application\PrinterFactory;
 use LauLaman\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
+use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
 use LauLaman\ReceiptPrinter\Domain\Enum\PaperWidth;
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModel;
+use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
+use LauLaman\ReceiptPrinter\Domain\PrinterSetting\Dpi;
+use LauLaman\ReceiptPrinter\Domain\PrinterSetting\Margin;
+use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
+use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont\CharacterSize;
+use LauLaman\ReceiptPrinter\Domain\PrinterSettings;
 use LauLaman\ReceiptPrinter\Infrastructure\Transport\BluetoothTransportInterface;
 use LauLaman\ReceiptPrinter\Infrastructure\Transport\CupsTransportInterface;
 use LauLaman\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
@@ -17,119 +23,102 @@ use LauLaman\ReceiptPrinter\Infrastructure\Transport\UsbTransportInterface;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+enum FakePrinterModel: string implements PrinterModelInterface
+{
+    case TEST = 'test-model';
+}
+
 final class PrinterFactoryTest extends TestCase
 {
-    #[Test]
-    public function itCreatesAPrinterFactory(): void
+    private PrinterFactory $factory;
+    private PrinterSettings $settings;
+
+    protected function setUp(): void
     {
-        $factory = PrinterFactory::create();
-        $this->assertInstanceOf(PrinterFactory::class, $factory);
+        $driver = $this->createMock(PrinterDriverInterface::class);
+        $driver->method('supports')->willReturn(true);
+
+        $this->factory = new PrinterFactory($driver);
+
+        $this->settings = new PrinterSettings(
+            manufacturer: 'Test',
+            model: FakePrinterModel::TEST,
+            dpi: new Dpi(203),
+            paperWidth: PaperWidth::SMALL,
+            margin: new Margin(30),
+            supportedFonts: [new SupportedFont(FontType::A, new CharacterSize(12, 24))]
+        );
+    }
+
+    private function transportOf(Printer $printer): object
+    {
+        return (new \ReflectionProperty(Printer::class, 'transport'))->getValue($printer);
     }
 
     #[Test]
     public function itBuildsAPrinterWithSocketTransport(): void
     {
-        $factory = PrinterFactory::create();
-        $printer = $factory->socket(
-            PrinterModel::STAR_MC_PRINT2,
-            PaperWidth::SMALL,
-            '127.0.0.1',
-            9100
-        );
+        $printer = $this->factory->socket($this->settings, '127.0.0.1', 9100);
 
-        $this->assertInstanceOf(Printer::class, $printer);
-
-        $transport = (new \ReflectionProperty(Printer::class, 'transport'))->getValue($printer);
-        $this->assertInstanceOf(SocketTransportInterface::class, $transport);
+        $this->assertInstanceOf(SocketTransportInterface::class, $this->transportOf($printer));
     }
 
     #[Test]
     public function itBuildsAPrinterWithUsbTransport(): void
     {
-        $factory = PrinterFactory::create();
-        $printer = $factory->usb(
-            PrinterModel::STAR_MC_PRINT2,
-            PaperWidth::SMALL,
-            '/dev/usb/lp0'
-        );
+        $printer = $this->factory->usb($this->settings, '/dev/usb/lp0');
 
-        $this->assertInstanceOf(Printer::class, $printer);
-
-        $transport = (new \ReflectionProperty(Printer::class, 'transport'))->getValue($printer);
-        $this->assertInstanceOf(UsbTransportInterface::class, $transport);
+        $this->assertInstanceOf(UsbTransportInterface::class, $this->transportOf($printer));
     }
 
     #[Test]
     public function itBuildsAPrinterWithCupsTransport(): void
     {
-        $factory = PrinterFactory::create();
-        $printer = $factory->cups(
-            PrinterModel::STAR_MC_PRINT2,
-            PaperWidth::SMALL,
-            'mC-Print2'
-        );
+        $printer = $this->factory->cups($this->settings, 'mC-Print2');
 
-        $this->assertInstanceOf(Printer::class, $printer);
-
-        $transport = (new \ReflectionProperty(Printer::class, 'transport'))->getValue($printer);
-        $this->assertInstanceOf(CupsTransportInterface::class, $transport);
+        $this->assertInstanceOf(CupsTransportInterface::class, $this->transportOf($printer));
     }
 
     #[Test]
     public function itBuildsAPrinterWithBluetoothTransport(): void
     {
-        $factory = PrinterFactory::create();
-        $printer = $factory->bluetooth(
-            PrinterModel::STAR_MC_PRINT2,
-            PaperWidth::SMALL,
-            '00:11:22:33:44:55',
-            1
-        );
+        $printer = $this->factory->bluetooth($this->settings, '00:11:22:33:44:55', 1);
 
-        $this->assertInstanceOf(Printer::class, $printer);
-
-        $transport = (new \ReflectionProperty(Printer::class, 'transport'))->getValue($printer);
-        $this->assertInstanceOf(BluetoothTransportInterface::class, $transport);
+        $this->assertInstanceOf(BluetoothTransportInterface::class, $this->transportOf($printer));
     }
-
 
     #[Test]
     public function itBuildsAPrinterWithIppTransport(): void
     {
-        $factory = PrinterFactory::create();
+        $printer = $this->factory->Ipp($this->settings, 'ipp://printer.local');
 
-        $printer = $factory->Ipp(
-            PrinterModel::STAR_MC_PRINT2,
-            PaperWidth::SMALL,
-            'ipp://printer.local'
-        );
-
-        $this->assertInstanceOf(Printer::class, $printer);
-
-        $transport = (new \ReflectionProperty(Printer::class, 'transport'))->getValue($printer);
-        $this->assertInstanceOf(IppTransportInterface::class, $transport);
+        $this->assertInstanceOf(IppTransportInterface::class, $this->transportOf($printer));
     }
 
-
     #[Test]
-    public function itThrowsIfNoTransformerSupportsTheModel(): void
+    public function itThrowsIfNoDriverSupportsTheModel(): void
     {
-        // Create a mock transformer that does NOT support the model
-        $mockTransformer = $this->createMock(PrinterDriverInterface::class);
-        $mockTransformer->method('supports')->willReturn(false);
+        $driver = $this->createMock(PrinterDriverInterface::class);
+        $driver->method('supports')->willReturn(false);
 
-        // Create a factory with the mock transformer injected
-        $factoryReflection = new \ReflectionClass(PrinterFactory::class);
-        $factory = $factoryReflection->newInstanceWithoutConstructor();
+        $factory = new PrinterFactory($driver);
 
-        $prop = $factoryReflection->getProperty('printerTransformers');
-        $prop->setAccessible(true);
-        $prop->setValue($factory, [$mockTransformer]);
-
-        // Expect LogicException when calling a builder method (usb)
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessageMatches('/No transformer implemented/');
 
-        $factory->usb(PrinterModel::STAR_MC_PRINT2, PaperWidth::SMALL);
+        $factory->usb($this->settings);
+    }
+
+    #[Test]
+    public function itThrowsFromCreateWhenTheStarDriverPackageIsMissing(): void
+    {
+        if (class_exists(\LauLaman\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory::class)) {
+            $this->markTestSkipped('laulaman/receipt-printer-driver-star-micronics is installed.');
+        }
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessageMatches('/receipt-printer-driver-star-micronics/');
+
+        PrinterFactory::create();
     }
 }

@@ -7,7 +7,7 @@ namespace LauLaman\ReceiptPrinter\Application;
 use LauLaman\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
 use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
 use LauLaman\ReceiptPrinter\Domain\PrinterSettings;
-use LauLaman\ReceiptPrinter\StarMicronics\Driver\StarMicronicsPrinterDriverFactory;
+use LauLaman\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
 use LauLaman\ReceiptPrinter\Infrastructure\Transport\BluetoothTransportInterface;
 use LauLaman\ReceiptPrinter\Infrastructure\Transport\CupsTransportInterface;
 use LauLaman\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
@@ -32,8 +32,15 @@ final readonly class PrinterFactory
      */
     public static function create(): PrinterFactory
     {
+        if (!class_exists(PrinterDriverFactory::class)) {
+            throw new LogicException(
+                'PrinterFactory::create() requires laulaman/receipt-printer-driver-star-micronics. '
+                . 'Install it, or inject your drivers through the constructor instead.'
+            );
+        }
+
         return new self(...[
-            StarMicronicsPrinterDriverFactory::create()
+            (new PrinterDriverFactory())->create()
         ]);
     }
 

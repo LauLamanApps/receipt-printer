@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Tests\Unit\LauLaman\ReceiptPrinter\Domain\Settings;
 
 use InvalidArgumentException;
-use LauLaman\ReceiptPrinter\Domain\Enum\PaperWidth;
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModel;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrinterModelSetting;
 use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
 use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use PrintSetting\PrintableAreaSetting;
+
+final class FirstFakeSetting implements PrintSetting
+{
+}
+
+final class SecondFakeSetting implements PrintSetting
+{
+}
 
 final class PrintSettingsTest extends TestCase
 {
@@ -43,13 +47,13 @@ final class PrintSettingsTest extends TestCase
     {
         $settings = new PrintSettings();
 
-        $settingA = new PrintableAreaSetting(PaperWidth::SMALL, 33);
-        $settingB = new PrinterModelSetting(PrinterModel::STAR_MC_PRINT2);
+        $settingA = new FirstFakeSetting();
+        $settingB = new SecondFakeSetting();
 
         $settings->add($settingA, $settingB);
 
-        $this->assertSame($settingA, $settings->get(PrintableAreaSetting::class));
-        $this->assertSame($settingB, $settings->get(PrinterModelSetting::class));
+        $this->assertSame($settingA, $settings->get(FirstFakeSetting::class));
+        $this->assertSame($settingB, $settings->get(SecondFakeSetting::class));
     }
 
     #[Test]
@@ -57,15 +61,15 @@ final class PrintSettingsTest extends TestCase
     {
         $settings = new PrintSettings();
 
-        $settingA = new PrintableAreaSetting(PaperWidth::SMALL, 33);
-        $settingB = new PrinterModelSetting(PrinterModel::STAR_MC_PRINT2);
+        $settingA = new FirstFakeSetting();
+        $settingB = new SecondFakeSetting();
 
         $settings->add($settingA, $settingB);
 
         $this->assertSame(
             [
-                PrintableAreaSetting::class => $settingA,
-                PrinterModelSetting::class => $settingB,
+                FirstFakeSetting::class => $settingA,
+                SecondFakeSetting::class => $settingB,
             ],
             $settings->all()
         );

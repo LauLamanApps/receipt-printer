@@ -9,14 +9,14 @@ use LauLaman\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
 use LauLaman\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
 use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
 use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
-use LauLaman\ReceiptPrinter\Domain\PrinterSettings;
+use LauLaman\ReceiptPrinter\Domain\PrinterSettingsInterface;
 use LauLaman\ReceiptPrinter\Domain\Receipt;
 
 final readonly class Printer
 {
     public function __construct(
-        private PrinterSettings           $settings,
-        private PrinterDriverInterface    $driver,
+        private PrinterSettingsInterface $settings,
+        private PrinterDriverInterface $driver,
         private PrinterTransportInterface $transport
     ) {}
 
@@ -36,10 +36,7 @@ final readonly class Printer
      */
     public function send(array $settings, Command ...$commands): void
     {
-        $printSettings = new PrintSettings();
-        $printSettings->add(...$settings);
-
-        $this->settings->setPrintSettings($printSettings);
+        $this->settings->setPrintSettings(new PrintSettings(...$settings));
 
         $bytes = $this->driver->encode($this->settings, ...$commands);
 

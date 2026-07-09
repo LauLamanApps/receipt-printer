@@ -14,6 +14,11 @@ final class PrintSettings
      */
     private array $settings;
 
+    public function __construct(?PrintSetting ...$settings)
+    {
+        $this->add(...$settings);
+    }
+
     public function add(PrintSetting ...$settings): void
     {
         foreach ($settings as $setting) {

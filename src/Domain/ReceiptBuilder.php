@@ -130,13 +130,12 @@ final class ReceiptBuilder
     /**
      * Inverts upside-down printing
      */
+    /**
+     * Print white text on a black background (alias of negative()).
+     */
     public function invert(?string $text = null): self
     {
-        if ($text === null) {
-            return $this->open(Invert::class);
-        }
-        $this->current()[] = new Invert(new Text($text));
-        return $this;
+        return $this->negative($text);
     }
 
     /**
@@ -170,7 +169,7 @@ final class ReceiptBuilder
     /**
      * Prints a column of text (left and right)
      */
-    public function column(string|callable $left, string|callable $right, string|callable $short = null, ?int $indent = null, ?string $spacer = ' '): self
+    public function column(string|callable $left, string|callable $right, string|callable|null $short = null, ?int $indent = null, ?string $spacer = ' '): self
     {
         if (is_string($left)) {
             $left = [new Text($left)];

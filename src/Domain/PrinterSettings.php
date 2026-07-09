@@ -13,7 +13,7 @@ use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
 use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
 use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
 
-final class PrinterSettings
+final class PrinterSettings implements PrinterSettingsInterface
 {
     private ?PrintSettings $printSettings = null;
 
