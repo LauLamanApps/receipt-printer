@@ -11,7 +11,7 @@
 
 ## Paper Commands
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Paper\Cut`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\Cut`
 
 Cuts the paper and optionally feeds it forward. Can perform a full or partial cut depending on printer support.
 
@@ -21,7 +21,7 @@ Cuts the paper and optionally feeds it forward. Can perform a full or partial cu
 | <pre><code class="language-php">new Cut(feed: false);</code></pre>    | <pre><code class="language-php">$b->cut(feed: false);</code></pre>    | Just cut paper             |
 | <pre><code class="language-php">new Cut(partial: false);</code></pre> | <pre><code class="language-php">$b->cut(partial: false);</code></pre> | Feed and partial cut paper |
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Paper\Feed`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\Feed`
 
 Feeds the paper a specified number of lines without cutting.
 
@@ -30,7 +30,7 @@ Feeds the paper a specified number of lines without cutting.
 | <pre><code class="language-php">new Feed();</code></pre>  | <pre><code class="language-php">$b->feed();</code></pre>  | Feed paper by 1 line  |
 | <pre><code class="language-php">new Feed(3);</code></pre> | <pre><code class="language-php">$b->feed(3);</code></pre> | Feed paper by 3 lines |
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Paper\OpenDrawer`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\OpenDrawer`
 
 Opens the cash drawer connected to the printer.
 
@@ -38,7 +38,7 @@ Opens the cash drawer connected to the printer.
 | -------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
 | <pre><code class="language-php">new OpenDrawer();</code></pre> | <pre><code class="language-php">$b->openDrawer();</code></pre> | Open cash drawer |
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Paper\PrintDensity`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\PrintDensity`
 
 Adjusts the print density (darker or lighter) for the printer (-3 to +3).
 
@@ -48,7 +48,7 @@ Adjusts the print density (darker or lighter) for the printer (-3 to +3).
 | <pre><code class="language-php">new PrintDensity(2);</code></pre>  | <pre><code class="language-php">$b->printDensity(2);</code></pre>  | Increase print density |
 | <pre><code class="language-php">new PrintDensity(-1);</code></pre> | <pre><code class="language-php">$b->printDensity(-1);</code></pre> | Decrease print density |
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Paper\PrintSpeed`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\PrintSpeed`
 
 Sets the printing speed of the printer.
 
@@ -61,7 +61,7 @@ Sets the printing speed of the printer.
 
 ## Barcode and QR Code Commands
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Barcode\Barcode`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\Barcode`
 
 Prints a standard barcode with configurable type, width, height, and human-readable text.
 
@@ -70,7 +70,7 @@ Prints a standard barcode with configurable type, width, height, and human-reada
 | <pre><code class="language-php">new Barcode("123456");</code></pre>                                     | <pre><code class="language-php">$b->barcode("123456");</code></pre>                                     | CODE39 barcode with default width/height |
 | <pre><code class="language-php">new Barcode("123456", BarcodeType::CODE128, 3, 100, true);</code></pre> | <pre><code class="language-php">$b->barcode("123456", BarcodeType::CODE128, 3, 100, true);</code></pre> | Custom barcode                           |
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Barcode\GS1DataBarExpanded`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\GS1DataBarExpanded`
 
 Prints a GS1 DataBar Expanded barcode.
 
@@ -78,7 +78,7 @@ Prints a GS1 DataBar Expanded barcode.
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------- |
 | <pre><code class="language-php">new GS1DataBarExpanded("012345678901234567");</code></pre> | <pre><code class="language-php">$b->gs1DataBar("012345678901234567");</code></pre> | GS1 DataBar barcode |
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Barcode\Pdf417`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\Pdf417`
 
 Prints a PDF417 2D barcode with ECC and size configuration.
 
@@ -87,7 +87,7 @@ Prints a PDF417 2D barcode with ECC and size configuration.
 | <pre><code class="language-php">new Pdf417("Data");</code></pre>                   | <pre><code class="language-php">$b->pdf417("Data");</code></pre>                   | PDF417 barcode |
 | <pre><code class="language-php">new Pdf417("Data", 3, 2, 3, 0, 1, 2);</code></pre> | <pre><code class="language-php">$b->pdf417("Data", 3, 2, 3, 0, 1, 2);</code></pre> | Custom PDF417  |
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Barcode\QRCode`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\QRCode`
 
 Prints a QR code with configurable size and error correction.
 
@@ -100,7 +100,7 @@ Prints a QR code with configurable size and error correction.
 
 ## Layout Commands
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Align`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Align`
 Centers or aligns child text/commands.
 
 | Command | Builder | Result |
@@ -109,7 +109,7 @@ Centers or aligns child text/commands.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Bold`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Bold`
 Makes contained text bold.
 
 | Command                                                                                                           | Builder | Result |
@@ -119,7 +119,7 @@ Makes contained text bold.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Invert`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Invert`
 Inverts text (white-on-black).
 
 | Command                                                                                                             | Builder | Result |
@@ -129,7 +129,7 @@ Inverts text (white-on-black).
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Underline`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Underline`
 Underlines contained text.
 
 | Command                                                                                                                | Builder | Result |
@@ -139,7 +139,7 @@ Underlines contained text.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Upperline`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Upperline`
 Draws a line above text.
 
 | Command                                                                                                                | Builder | Result |
@@ -149,7 +149,7 @@ Draws a line above text.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\UpsideDown`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\UpsideDown`
 Rotates text upside down.
 
 | Command                                                                                                                 | Builder | Result |
@@ -159,7 +159,7 @@ Rotates text upside down.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Magnify`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Magnify`
 Enlarges text horizontally and/or vertically.
 
 | Command                                                                                                                    | Builder                                                                                                                    | Result                                    |
@@ -170,7 +170,7 @@ Enlarges text horizontally and/or vertically.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Font`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Font`
 Changes font type.
 
 | Command                                                                                                                             | Builder                                                                                                                             | Result |
@@ -180,7 +180,7 @@ Changes font type.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Text`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Text`
 Prints a single line of text (leaf command).
 
 | Command | Builder | Result |
@@ -189,7 +189,7 @@ Prints a single line of text (leaf command).
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Separator`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Separator`
 Prints a horizontal separator line.
 
 | Command | Builder | Result |
@@ -198,7 +198,7 @@ Prints a horizontal separator line.
 
 ---
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Layout\Column`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Column`
 Prints text in two columns.
 
 | Command                                                                                                                  | Builder | Result |
@@ -209,7 +209,7 @@ Prints text in two columns.
 
 ## Graphics Commands
 
-### `LauLaman\ReceiptPrinter\Domain\Command\Graphics\Logo`
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Graphics\Logo`
 
 Prints a stored printer logo.
 

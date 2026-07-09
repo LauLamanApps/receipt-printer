@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Infrastructure\Php;
+namespace LauLamanApps\ReceiptPrinter\Infrastructure\Php;
 
 class ExecRunner
 {

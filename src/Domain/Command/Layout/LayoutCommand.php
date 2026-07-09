@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Layout;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Layout;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
 
 interface LayoutCommand extends Command
 {

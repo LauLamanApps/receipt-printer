@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain;
+namespace LauLamanApps\ReceiptPrinter\Domain;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
 
 interface PrinterSettingsInterface
 {

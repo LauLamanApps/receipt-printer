@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting;
+namespace LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSetting;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
 
 final class CurrentFont implements PrintSetting
 {

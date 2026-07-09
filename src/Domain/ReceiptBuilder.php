@@ -2,35 +2,35 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain;
+namespace LauLamanApps\ReceiptPrinter\Domain;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Cut;
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Feed;
-use LauLaman\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Barcode;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Column;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\GS1DataBarExpanded;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\ImageFile;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Logo;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Pdf417;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\QRCode;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Separator;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Text;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\Align;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\NewLine;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Bold;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Font;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Invert;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Magnify;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Negative;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Underline;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Upperline;
-use LauLaman\ReceiptPrinter\Domain\Enum\Alignment;
-use LauLaman\ReceiptPrinter\Domain\Enum\BarcodeType;
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\Cut;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\Feed;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Barcode;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Column;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\GS1DataBarExpanded;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageFile;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Logo;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Pdf417;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\QRCode;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Separator;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Text;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Align;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\NewLine;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Bold;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Font;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Invert;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Magnify;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Negative;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Underline;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Upperline;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\BarcodeType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
 
 final class ReceiptBuilder
 {
@@ -353,7 +353,7 @@ final class ReceiptBuilder
     }
 
     /**
-     * @deprecated I'm unable to get this to work. use LauLaman\ReceiptPrinter\logo() for now
+     * @deprecated I'm unable to get this to work. use LauLamanApps\ReceiptPrinter\logo() for now
      */
     public function imageFile(string $path, $with, $height, ?int $scale = 1)
     {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Test\Unit\LauLaman\ReceiptPrinter\Domain\Enum\PaperWidth;
+namespace Test\Unit\LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\PaperWidth;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

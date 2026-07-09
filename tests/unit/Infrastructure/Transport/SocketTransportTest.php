@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\LauLaman\ReceiptPrinter\Infrastructure\Transport;
+namespace Tests\Unit\LauLamanApps\ReceiptPrinter\Infrastructure\Transport;
 
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\SocketTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Php\SocketWrapper;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\SocketTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Php\SocketWrapper;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

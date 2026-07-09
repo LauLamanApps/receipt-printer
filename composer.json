@@ -1,5 +1,5 @@
 {
-  "name": "laulaman/receipt-printer",
+  "name": "laulamanapps/receipt-printer",
   "description": "A library to print receipts",
   "type": "library",
   "license": "MIT",
@@ -28,13 +28,13 @@
   },
   "autoload": {
     "psr-4": {
-      "LauLaman\\ReceiptPrinter\\": "src/"
+      "LauLamanApps\\ReceiptPrinter\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "Tests\\Unit\\LauLaman\\ReceiptPrinter\\": "tests/unit/",
-      "Tests\\Integration\\LauLaman\\ReceiptPrinter\\": "tests/integration/"
+      "Tests\\Unit\\LauLamanApps\\ReceiptPrinter\\": "tests/unit/",
+      "Tests\\Integration\\LauLamanApps\\ReceiptPrinter\\": "tests/integration/"
     }
   },
   "scripts": {

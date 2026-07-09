@@ -1,217 +1,214 @@
 # Receipt Printer
 
-`laulaman/receipt-printer` is a PHP library for building and printing receipts on POS receipt printers. It will send raw printer instruction bytes to the printer.
+`laulamanapps/receipt-printer` is a PHP library for building and printing receipts on POS
+receipt printers. It builds a receipt from a fluent, framework-agnostic command model and a
+driver turns that into the raw instruction bytes your printer understands.
+
+This is the **core** package: the domain model, the `ReceiptBuilder`, the transports and the
+`Printer`/`PrinterFactory`. To actually talk to a printer you also install a **driver** for
+your hardware (see [Ecosystem](#ecosystem)).
 
 ### Features
 
-* **Supports multiple printers and models** ([tested printers](./docs/tested-printers.md))
-* **Builder-style API** with chaining ([api-reference](./docs/api-reference.md))
-* **Text formatting**: bold, invert, alignment, text size, font type
-* **Columns** for items and prices
-* **Separator lines**, feed, and cut
-* **Logos** (printer-stored)
-* **QR codes** and barcodes (EAN13, CODE128, etc.)
-* **Socket-based printing**
+* **Fluent builder API** with block nesting ([api-reference](./docs/api-reference.md))
+* **Text formatting**: bold, negative (invert), underline, upperline, alignment, magnify, font
+* **Columns** for items and prices, with wrapping
+* **Separators**, feed, cut and cash-drawer
+* **Logos** (printer-stored) and **images** (rasterised from a file)
+* **QR codes**, **PDF417**, **GS1 DataBar** and 1D **barcodes** (EAN13, CODE128, …)
+* **Multiple transports**: socket, USB, CUPS, Bluetooth, IPP
+* **Multiple models** via pluggable drivers ([tested printers](./docs/tested-printers.md))
 
 ---
 
 ## Installation
-```
-composer require laulaman/receipt-printer
+
+The core package plus a driver — for Star Micronics printers:
+
+```bash
+composer require laulamanapps/receipt-printer laulamanapps/receipt-printer-driver-star-micronics
 ```
 
 > Minimum PHP 8.2
+
+Using **Symfony** or **Laravel**? Use the integration package instead — it wires everything
+up from configuration (see [Ecosystem](#ecosystem)).
 
 ---
 
 ## Usage
 
-### 1. Create the factory
+### 1. Build a printer
+
+A `Printer` is a printer settings object + a driver + a transport. The `PrinterFactory`
+wires the driver and transport together for you:
 
 ```php
-use LauLaman\ReceiptPrinter\Application\PrinterFactory;use LauLaman\ReceiptPrinter\StarMicronics\Driver\Transformer\StarMicronicsPrinterDriver;use LauLaman\ReceiptPrinter\Infrastructure\Normalizer\StarMicronics\StarMicronicsPrinterTextNormalizer;
+use LauLamanApps\ReceiptPrinter\Application\PrinterFactory;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
+use LauLamanApps\ReceiptPrinter\StarMicronics\PrinterModel;
+use LauLamanApps\ReceiptPrinter\StarMicronics\PrinterSettingsFactory;
 
-$printerFactory = PrinterFactory::create();
+// Settings describe the model + paper width (from the driver package)
+$settings = (new PrinterSettingsFactory())->create(PrinterModel::MC_PRINT2, PaperWidth::SMALL);
 
-// Or construct it yourself:
-$printerFactory = new PrinterFactory(
-    new StarMicronicsPrinterDriver(
-        new StarMicronicsPrinterTextNormalizer(),
-        new SettingsTransformer(),
-        new LayoutTransformer(),
-        new PaperTransformer(),
-        new BarcodeTransformer(),
-        new GraphicsTransformer(),
-        new SoundTransformer(),
-    )
-);
+// create() registers the bundled Star Micronics driver
+$printer = PrinterFactory::create()->socket($settings, '192.168.0.12'); // host, port defaults to 9100
 ```
 
-### 2. Connect to a Printer
-
-Choose your transport type, select your printer and Paper size to get a Printer object from the factory
-
-The following transport layers are bundled:
-- BluetoothTransport
-- CupsTransport
-- IppTransport
-- SocketTransport
-- UsbTransport
-
-You can also create your own transport layer by implementing `LauLaman\ReceiptPrinter\Domain\Transport\PrinterTransport`
-
-> At this moment only the SocketTransport is actually tested since that is what I have. 
-> 
-> If you are able to confirm that other transports work, please let me know through a GitHub issue
+Or inject the driver(s) yourself:
 
 ```php
+use LauLamanApps\ReceiptPrinter\Application\PrinterFactory;
+use LauLamanApps\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModel;
-use LauLaman\ReceiptPrinter\Domain\Enum\PaperWidth;
-
-// Using a socket 
-$printer = $printerFactory->socket(
-    PrinterModel::STAR_MC_PRINT2,
-    PaperWidth::SMALL,
-    '192.168.0.12', // Printer IP
-);
-
-// Using USB
-$printer = $printerFactory->usb(
-    PrinterModel::STAR_MC_PRINT2,
-    PaperWidth::SMALL,
-    '/dev/usb/lp1',
-);
+$factory = new PrinterFactory((new PrinterDriverFactory())->create());
+$printer = $factory->socket($settings, '192.168.0.12');
 ```
----
 
-### 3. Start printing!
+### 2. Choose a transport
 
-Now you can start sending commands to the printer, but I recommend using the RecieptBuilder (see 4. Use the builder)
-
-Simple Hello world example
+Pick the transport that matches how the printer is connected:
 
 ```php
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Cut;use LauLaman\ReceiptPrinter\Domain\Command\Draw\Text;
+$factory->socket($settings, '192.168.0.12', 9100);   // network
+$factory->usb($settings, '/dev/usb/lp0');             // USB (Linux)
+$factory->cups($settings, 'Star_mC_Print2');          // CUPS queue (macOS/Linux)
+$factory->bluetooth($settings, '00:11:62:00:00:00');  // Bluetooth
+$factory->Ipp($settings, 'ipp://printer.local/...');  // IPP
+```
+
+You can add your own by implementing
+`LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterTransportInterface`.
+
+> Only the socket transport is verified against real hardware so far. If you can confirm
+> another transport works, please open a GitHub issue.
+
+### 3. Print something
+
+The quickest path is `send()` with a few commands:
+
+```php
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\Cut;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Text;
 
 $printer->send(
-    [], //-- Printer settings more on this later 
+    [], // print settings (optional)
     new Text('Hello World!'),
     new Cut(partial: true),
 );
 ```
-Let's make a receipt for a coupon for a guest Wi-Fi
 
-```php
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Cut;use LauLaman\ReceiptPrinter\Domain\Command\Draw\QRCode;use LauLaman\ReceiptPrinter\Domain\Command\Draw\Separator;use LauLaman\ReceiptPrinter\Domain\Command\Draw\Text;use LauLaman\ReceiptPrinter\Domain\Command\Layout\Align;use LauLaman\ReceiptPrinter\Domain\Command\Style\Bold;use LauLaman\ReceiptPrinter\Domain\Command\Style\Font;use LauLaman\ReceiptPrinter\Domain\Command\Style\Magnify;use LauLaman\ReceiptPrinter\Domain\Command\Style\Negative;use LauLaman\ReceiptPrinter\Domain\Command\Style\Underline;use LauLaman\ReceiptPrinter\Domain\Enum\Alignment;use LauLaman\ReceiptPrinter\Domain\Enum\FontType;use LauLaman\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;use LauLaman\ReceiptPrinter\Domain\Receipt;
-
-$date = (new \DateTime("+24 hours"))->format('Y-m-d H:i:s');
-
-$receipt = new Receipt(
-    [], // settings
-    [
-        new Align(
-            Alignment::CENTER,
-            new Bold(new Magnify(3, text: new Text("Wi-Fi"))), new NewLine(),
-            new Magnify(2, text: new Text("YourWifi")), new NewLine(),
-            new Separator(),
-            new Magnify(2, text: new Negative(new Text("12345-67890"))), new NewLine(),
-            new Font(FontType::B, new Underline(new Text("Valid until {$date}"))), new NewLine(),
-            new Separator("."),
-            new QRCode("WIFI:T:nopass;S:SSID;;", 8, QRCodeErrorCorrection::MEDIUM)
-        ),
-        new Cut(partial: true)
-    ]
-);
-
-//-- Sent the receipt to the printer
-$printer->print($receipt);
-```
 ### 4. Use the builder
-Let's make a receipt for a coupon for a guest Wi-Fi using the ReceiptBuilder
+
+For real receipts, use the `ReceiptBuilder`. Blocks opened with a style/layout method are
+closed with `->end()`:
 
 ```php
-use LauLaman\ReceiptPrinter\Domain\Enum\Alignment;use LauLaman\ReceiptPrinter\Domain\Enum\FontType;use LauLaman\ReceiptPrinter\Domain\ReceiptBuilder;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\ReceiptBuilder;
 
-$date = (new \DateTime("+24 hours"))->format('Y-m-d H:i:s');
+$date = (new \DateTime('+24 hours'))->format('Y-m-d H:i:s');
 
-$builder = ReceiptBuilder::create()
-    ->align(Alignment::CENTER) //-- Enter align mode (center)
-        ->bold() //-- Enter bold mode
-            ->magnify(3) //-- Enter magnification mode
-                ->text("WiFi") //-- Print text
-            ->end() //-- Exit magnification mode
-        ->end() //-- Exit bold mode
-        ->newline() //-- Start a new line
-        ->magnify(2, text: "YourWifi") //-- Print text in magnification mode
-        ->newline() //-- Start a new line
-        ->separator() //-- Print separator
-        ->magnify(2) //-- Enter magnification mode
-            ->negative("12345-67890") //-- Print text in invert mode
-        ->end() //-- Exit magnification mode
-        ->newline() //-- Start a new line
-        ->font(FontType::B) //-- Enter specific Font mode
-            ->text("Valid until {$date}") //-- Print text
-        ->end() //-- Exit specific Font mode
-        ->newline() //-- Start a new line
-        ->separator('#') //-- Print a separator and use # as char
-        ->qrCode('WIFI:T:nopass;S:SSID;;', 8) //-- Print QR code
-    ->end() //-- Exit align mode (center)
-    ->cut(partial: true); //- Cut the paper using a partial cut;
-    
-$receipt = $builder->build(); // Build the receipt
+$receipt = ReceiptBuilder::create()
+    ->align(Alignment::CENTER)          // enter center alignment
+        ->bold()
+            ->magnify(3)
+                ->text('WiFi')
+            ->end()
+        ->end()
+        ->newline()
+        ->magnify(2, text: 'YourWifi')
+        ->newline()
+        ->separator()
+        ->magnify(2)
+            ->negative('12345-67890')   // white on black
+        ->end()
+        ->newline()
+        ->font(FontType::B)
+            ->text("Valid until {$date}")
+        ->end()
+        ->newline()
+        ->separator('#')
+        ->qrCode('WIFI:T:nopass;S:SSID;;', 8)
+    ->end()
+    ->cut(partial: true)
+    ->build();
 
-//-- Sent the receipt to the printer
 $printer->print($receipt);
 ```
+
+A store receipt with a logo, columns and a barcode:
+
+```php
+use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\BarcodeType;
+use LauLamanApps\ReceiptPrinter\Domain\ReceiptBuilder;
+use LauLamanApps\ReceiptPrinter\StarMicronics\PrintSetting\CodePageSetting;
+
+$receipt = ReceiptBuilder::create(new CodePageSetting())
+    ->align(Alignment::CENTER)
+        ->logo(2)                                   // logo stored in the printer's memory
+        ->bold()
+            ->magnify(2, text: 'MY STORE')
+        ->end()
+        ->text('123 Main Street')
+        ->text('City, State 12345')
+    ->end()
+    ->feed()
+    ->separator()
+    ->column('1 x Cappuccino', '€4.50')             // left text, right-aligned price
+    ->column('1 x Pizza', '€13.50')
+    ->column('    2 x Deposit', fn ($right) => $right->negative('€0.30'))
+    ->separator()
+    ->bold()
+        ->column('TOTAL', '€43.30')
+    ->end()
+    ->feed()
+    ->align(Alignment::CENTER)
+        ->text('Thank you for your purchase!')
+        ->feed(2)
+        ->barcode('123456', BarcodeType::CODE128)
+    ->end()
+    ->cut()
+    ->build();
+
+$printer->print($receipt);
+```
+
+### Printing an image
+
+```php
+$receipt = ReceiptBuilder::create()
+    ->align(Alignment::CENTER)
+        ->imageFile(__DIR__.'/logo.png', 384, 0) // width 384 dots, height 0 keeps aspect ratio
+    ->end()
+    ->cut(partial: true)
+    ->build();
+```
+
+The driver rasterises the image (Floyd–Steinberg dithering, requires `ext-gd`) and clamps it
+to the printable width.
+
 ---
 
-### 3. Print a Full Store Receipt
+## Ecosystem
 
-```php
-use LauLaman\ReceiptPrinter\Domain\Enum\Alignment;use LauLaman\ReceiptPrinter\Domain\Enum\BarcodeType;use LauLaman\ReceiptPrinter\Domain\ReceiptBuilder;use PrintSetting\CodePageSetting;
+| Package | Purpose |
+|---|---|
+| [`laulamanapps/receipt-printer`](https://github.com/LauLamanApps/receipt-printer) | Core domain model, builder, transports |
+| [`laulamanapps/receipt-printer-driver-star-micronics`](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics) | Driver for Star Micronics (mC-Print2/3, TSP650 II) |
+| [`laulamanapps/receipt-printer-star-document-markup`](https://github.com/LauLamanApps/receipt-printer-star-document-markup) | Serialise a receipt to/from a text markup |
+| [`laulamanapps/receipt-printer-cloudprnt`](https://github.com/LauLamanApps/receipt-printer-cloudprnt) | Star CloudPRNT server (printers pull jobs over http) |
+| [`laulamanapps/receipt-printer-symfony-bundle`](https://github.com/LauLamanApps/receipt-printer-symfony-bundle) | Symfony integration |
+| [`laulamanapps/receipt-printer-laravel`](https://github.com/LauLamanApps/receipt-printer-laravel) | Laravel integration |
 
-$builder = ReceiptBuilder::create(new CodePageSetting())
-    ->align(Alignment::CENTER) //-- Enter align mode (center)
-        ->logo(2) //-- Print logo stored on the memory on the printer itself
-        ->bold() //-- Enter bold mode
-            ->magnify(2, text: "MY STORE") //-- Print text with a 2 x magnification
-        ->end() //-- Exit bold mode
-        ->text("123 Main Street") //-- Print text
-        ->text("City, State 12345") //-- Print text
-        ->text("Tel: (555) 123-4567") //-- Print text
-        ->feed() //-- Feed the paper by 1 line 
-        ->separator() //-- Print a seperator
-        ->magnify(3, 4)//-- Enter magnification mode, magnify 3x in with and 4x in height
-            ->negative("10897") //-- Print negative text (white on black)
-        ->end()//-- Exit magnification mode
-    ->end() //-- Exit align mode (center)
-    ->separator() //-- Print separator
-    ->column("1 x Cappuccino", "€4.50") //-- Print a column with text on the left and the price on the right
-    ->column("1 x Pizza", "€13.50")
-    ->column("    2 x Deposit",  fn($right) => $right->negative("€0.30"))//- Print a column with the right text negative
-    ->separator() //-- Print separator
-    ->bold() //-- Enter bold mode
-        ->column("TOTAL", "€43.30") //-- Print a column but now bold since we're in bold mode
-    ->end() //-- Exit bold mode
-    ->feed()//-- Feed the paper by 1 line 
-    ->align(Alignment::CENTER)//-- Enter align mode (center)
-        ->text("Thank you for your purchase!") //-- Print text
-        ->feed(2)//-- Feed the paper by 2 lines 
-        ->barcode("123456", BarcodeType::CODE128) //-- Print a code 128 barcode
-    ->end()//-- Exit align mode (center)
-    ->cut();//-- Cut paper
-
-$receipt = $builder->build(); // Build the receipt
-
-//-- Sent the receipt to the printer
-$printer->print($receipt);
-```
 ---
 
 ## Contributing
 
 1. Fork the repository
-2. Make your changes
-3. Update the `composer.json` version if needed
+2. Make your changes and add tests
+3. Run `composer test`
 4. Submit a pull request

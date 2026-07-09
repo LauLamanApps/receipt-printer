@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Enum;
+namespace LauLamanApps\ReceiptPrinter\Domain\Enum;
 
 enum FontType
 {

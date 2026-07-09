@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\PrinterSetting;
+namespace LauLamanApps\ReceiptPrinter\Domain\PrinterSetting;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont\CharacterSize;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\SupportedFont\CharacterSize;
 
 final readonly class SupportedFont
 {

@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\LauLaman\ReceiptPrinter\Application;
+namespace Tests\Unit\LauLamanApps\ReceiptPrinter\Application;
 
-use LauLaman\ReceiptPrinter\Application\Printer;
-use LauLaman\ReceiptPrinter\Application\PrinterFactory;
-use LauLaman\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\Domain\Enum\PaperWidth;
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\Dpi;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\Margin;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont\CharacterSize;
-use LauLaman\ReceiptPrinter\Domain\PrinterSettings;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\BluetoothTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\CupsTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\SocketTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\UsbTransportInterface;
+use LauLamanApps\ReceiptPrinter\Application\Printer;
+use LauLamanApps\ReceiptPrinter\Application\PrinterFactory;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\Dpi;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\Margin;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\SupportedFont\CharacterSize;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSettings;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\BluetoothTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\CupsTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\SocketTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\UsbTransportInterface;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -112,8 +112,8 @@ final class PrinterFactoryTest extends TestCase
     #[Test]
     public function itThrowsFromCreateWhenTheStarDriverPackageIsMissing(): void
     {
-        if (class_exists(\LauLaman\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory::class)) {
-            $this->markTestSkipped('laulaman/receipt-printer-driver-star-micronics is installed.');
+        if (class_exists(\LauLamanApps\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory::class)) {
+            $this->markTestSkipped('laulamanapps/receipt-printer-driver-star-micronics is installed.');
         }
 
         $this->expectException(\LogicException::class);

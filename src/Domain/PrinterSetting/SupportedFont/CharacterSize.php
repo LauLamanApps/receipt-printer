@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
+namespace LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
 
 final readonly class CharacterSize
 {

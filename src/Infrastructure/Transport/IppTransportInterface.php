@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Infrastructure\Transport;
+namespace LauLamanApps\ReceiptPrinter\Infrastructure\Transport;
 
-use LauLaman\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Php\ExecRunner;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Php\ExecRunner;
 
 final class IppTransportInterface implements PrinterTransportInterface
 {

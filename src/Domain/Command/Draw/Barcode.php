@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Draw;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Draw;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Barcode\BarcodeCommand;
-use LauLaman\ReceiptPrinter\Domain\Enum\BarcodeType;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\BarcodeCommand;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\BarcodeType;
 
 final readonly class Barcode implements DrawCommand
 {

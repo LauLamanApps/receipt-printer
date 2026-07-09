@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\PrinterSetting;
+namespace LauLamanApps\ReceiptPrinter\Domain\PrinterSetting;
 
 final readonly class Margin
 {

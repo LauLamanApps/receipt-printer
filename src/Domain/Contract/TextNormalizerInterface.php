@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Contract;
+namespace LauLamanApps\ReceiptPrinter\Domain\Contract;
 
-use LauLaman\ReceiptPrinter\Domain\PrinterSettingsInterface;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSettingsInterface;
 
 interface TextNormalizerInterface
 {

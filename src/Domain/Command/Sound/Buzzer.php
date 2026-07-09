@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Sound;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Sound;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\BuzzerPattern;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\BuzzerPattern;
 
 final readonly class Buzzer implements SoundCommand
 {

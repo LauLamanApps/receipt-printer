@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Draw;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Draw;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;
 
 final readonly class QRCode implements DrawCommand
 {

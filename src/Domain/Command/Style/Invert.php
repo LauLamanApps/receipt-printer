@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Style;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Style;
 
-use LauLaman\ReceiptPrinter\Domain\Command\AbstractContainerCommand;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\LayoutCommand;
+use LauLamanApps\ReceiptPrinter\Domain\Command\AbstractContainerCommand;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\LayoutCommand;
 
 final readonly class Invert extends AbstractContainerCommand implements StyleCommand
 {

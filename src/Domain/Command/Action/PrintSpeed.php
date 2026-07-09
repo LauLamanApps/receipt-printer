@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Action;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Action;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterSpeed;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterSpeed;
 
 final readonly class PrintSpeed implements ActionCommand
 {

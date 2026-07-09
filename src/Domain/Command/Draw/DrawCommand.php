@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Draw;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Draw;
 
-use LauLaman\ReceiptPrinter\Domain\Command\LeafCommand;
+use LauLamanApps\ReceiptPrinter\Domain\Command\LeafCommand;
 
 interface DrawCommand extends LeafCommand
 {

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain;
+namespace LauLamanApps\ReceiptPrinter\Domain;
 
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\Domain\Enum\PaperWidth;
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\Dpi;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\Margin;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\Dpi;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\Margin;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\SupportedFont;
 
 final class PrinterSettings implements PrinterSettingsInterface
 {

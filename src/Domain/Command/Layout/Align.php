@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Layout;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Layout;
 
-use LauLaman\ReceiptPrinter\Domain\Command\AbstractContainerCommand;
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Enum\Alignment;
+use LauLamanApps\ReceiptPrinter\Domain\Command\AbstractContainerCommand;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
 
 final readonly class Align extends AbstractContainerCommand implements LayoutCommand
 {

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Application;
+namespace LauLamanApps\ReceiptPrinter\Application;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
-use LauLaman\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
-use LauLaman\ReceiptPrinter\Domain\PrinterSettingsInterface;
-use LauLaman\ReceiptPrinter\Domain\Receipt;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSettings;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSettingsInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Receipt;
 
 final readonly class Printer
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\LauLaman\ReceiptPrinter\Infrastructure\Transport;
+namespace Tests\Unit\LauLamanApps\ReceiptPrinter\Infrastructure\Transport;
 
-use LauLaman\ReceiptPrinter\Infrastructure\Php\ExecRunner;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Php\ExecRunner;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

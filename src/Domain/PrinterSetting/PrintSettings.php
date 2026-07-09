@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\PrinterSetting;
+namespace LauLamanApps\ReceiptPrinter\Domain\PrinterSetting;
 
 use InvalidArgumentException;
-use LauLaman\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSetting\PrintSetting\PrintSetting;
 
 final class PrintSettings
 {

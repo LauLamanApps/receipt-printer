@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Contract;
+namespace LauLamanApps\ReceiptPrinter\Domain\Contract;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
-use LauLaman\ReceiptPrinter\Domain\PrinterSettingsInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSettingsInterface;
 
 interface PrinterDriverInterface
 {

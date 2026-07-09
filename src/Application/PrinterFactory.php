@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Application;
+namespace LauLamanApps\ReceiptPrinter\Application;
 
-use LauLaman\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
-use LauLaman\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
-use LauLaman\ReceiptPrinter\Domain\PrinterSettings;
-use LauLaman\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\BluetoothTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\CupsTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\SocketTransportInterface;
-use LauLaman\ReceiptPrinter\Infrastructure\Transport\UsbTransportInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
+use LauLamanApps\ReceiptPrinter\Domain\PrinterSettings;
+use LauLamanApps\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\BluetoothTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\CupsTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\IppTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\SocketTransportInterface;
+use LauLamanApps\ReceiptPrinter\Infrastructure\Transport\UsbTransportInterface;
 use LogicException;
 
 final readonly class PrinterFactory
@@ -34,7 +34,7 @@ final readonly class PrinterFactory
     {
         if (!class_exists(PrinterDriverFactory::class)) {
             throw new LogicException(
-                'PrinterFactory::create() requires laulaman/receipt-printer-driver-star-micronics. '
+                'PrinterFactory::create() requires laulamanapps/receipt-printer-driver-star-micronics. '
                 . 'Install it, or inject your drivers through the constructor instead.'
             );
         }

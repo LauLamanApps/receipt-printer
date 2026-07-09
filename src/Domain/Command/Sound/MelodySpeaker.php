@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Sound;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Sound;
 
 final readonly class MelodySpeaker implements SoundCommand
 {

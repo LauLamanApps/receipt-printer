@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\Domain\Command\Draw;
+namespace LauLamanApps\ReceiptPrinter\Domain\Command\Draw;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\LayoutCommand;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\LayoutCommand;
 
 final readonly class Column implements DrawCommand
 {
