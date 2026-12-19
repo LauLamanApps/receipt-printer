@@ -212,3 +212,7 @@ to the printable width.
 2. Make your changes and add tests
 3. Run `composer test`
 4. Submit a pull request
+
+## License
+
+[MIT](LICENSE)
