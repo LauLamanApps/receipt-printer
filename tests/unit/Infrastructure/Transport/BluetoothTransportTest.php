@@ -82,7 +82,6 @@ final class BluetoothTransportTest extends TestCase
 
         // Manually set the socket to simulate open()
         $reflection = new \ReflectionProperty(BluetoothTransportInterface::class, 'socket');
-        $reflection->setAccessible(true);
         $reflection->setValue($transport, $socket);
 
         unset($transport); // triggers __destruct()

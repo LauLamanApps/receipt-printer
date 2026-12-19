@@ -102,7 +102,6 @@ final class SocketTransportTest extends TestCase
 
         // Manually inject the socket for the destructor
         $ref = new \ReflectionProperty(SocketTransportInterface::class, 'socket');
-        $ref->setAccessible(true);
         $ref->setValue($transport, $mockSocket);
 
         unset($transport); // triggers __destruct()

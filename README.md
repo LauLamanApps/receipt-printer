@@ -201,7 +201,8 @@ to the printable width.
 | [`laulamanapps/receipt-printer-driver-star-micronics`](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics) | Driver for Star Micronics (mC-Print2/3, TSP650 II) |
 | [`laulamanapps/receipt-printer-star-document-markup`](https://github.com/LauLamanApps/receipt-printer-star-document-markup) | Serialise a receipt to/from a text markup |
 | [`laulamanapps/receipt-printer-cloudprnt`](https://github.com/LauLamanApps/receipt-printer-cloudprnt) | Star CloudPRNT server (printers pull jobs over http) |
-| [`laulamanapps/receipt-printer-symfony-bundle`](https://github.com/LauLamanApps/receipt-printer-symfony-bundle) | Symfony integration |
+| [`laulamanapps/receipt-printer-symfony`](https://github.com/LauLamanApps/receipt-printer-symfony) | Symfony integration |
+| [`laulamanapps/receipt-printer-cloudprnt-symfony`](https://github.com/LauLamanApps/receipt-printer-cloudprnt-symfony) | Star CloudPRNT for Symfony: endpoints, events, Doctrine storage |
 | [`laulamanapps/receipt-printer-laravel`](https://github.com/LauLamanApps/receipt-printer-laravel) | Laravel integration |
 
 ---
