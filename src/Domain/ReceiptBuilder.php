@@ -12,6 +12,8 @@ use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Barcode;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Column;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\GS1DataBarExpanded;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageFile;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageUrl;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageWidth;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Logo;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Pdf417;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\QRCode;
@@ -360,6 +362,20 @@ final class ReceiptBuilder
     public function imageFile(string $path, $with, $height, ?int $scale = 1)
     {
         $this->current()[] = new ImageFile($path, $with, $height, $scale);
+        return $this;
+    }
+
+    /**
+     * Prints an image from a http(s) or data URL, keeping its proportions.
+     * Widths are in dots, or use ImageWidth for millimetres and percentages.
+     */
+    public function imageUrl(string $url, ImageWidth|int|null $width = null, ImageWidth|int|null $minWidth = null): self
+    {
+        $this->current()[] = new ImageUrl(
+            $url,
+            \is_int($width) ? ImageWidth::dots($width) : $width,
+            \is_int($minWidth) ? ImageWidth::dots($minWidth) : $minWidth,
+        );
         return $this;
     }
 

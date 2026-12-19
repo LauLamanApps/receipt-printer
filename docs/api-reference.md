@@ -228,3 +228,15 @@ down. Requires the `ext-gd` PHP extension.
 | `new ImageFile('logo.png', 384, 0);`    | `$b->imageFile('logo.png', 384, 0);`   | 384 dots wide, height keeps the proportions |
 | `new ImageFile('logo.png', 100, 50);`   | `$b->imageFile('logo.png', 100, 50);`  | 100 x 50 dots                               |
 | `new ImageFile('logo.png', 100, 0, 2);` | `$b->imageFile('logo.png', 100, 0, 2);`| Printed at 2x scale                         |
+
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageUrl`
+
+An image from a `http`, `https` or base64 `data` URL. Your server downloads it, not the printer. Without a width one pixel
+becomes one dot; the proportions are always kept. Downloading must be enabled in the driver, see
+[Images from a URL](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics#images-from-a-url).
+
+| Command                                                      | Builder                                                     | Result                             |
+|--------------------------------------------------------------|-------------------------------------------------------------|------------------------------------|
+| `new ImageUrl('https://example.com/logo.png');`              | `$b->imageUrl('https://example.com/logo.png');`             | One pixel per dot                  |
+| `new ImageUrl($url, ImageWidth::dots(384));`                 | `$b->imageUrl($url, 384);`                                  | 384 dots wide                      |
+| `new ImageUrl($url, ImageWidth::percent(60), ImageWidth::millimetres(48));` | `$b->imageUrl($url, ImageWidth::percent(60), ImageWidth::millimetres(48));` | 60% of the paper, at least 48 mm |
