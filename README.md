@@ -31,7 +31,7 @@ composer require laulamanapps/receipt-printer laulamanapps/receipt-printer-drive
 
 > Minimum PHP 8.2
 
-Using **Symfony** or **Laravel**? Use the integration package instead — it wires everything
+Using **Symfony**? Use the integration package instead — it wires everything
 up from configuration (see [Ecosystem](#ecosystem)).
 
 ---
@@ -203,7 +203,6 @@ to the printable width.
 | [`laulamanapps/receipt-printer-cloudprnt`](https://github.com/LauLamanApps/receipt-printer-cloudprnt) | Star CloudPRNT server (printers pull jobs over http) |
 | [`laulamanapps/receipt-printer-symfony`](https://github.com/LauLamanApps/receipt-printer-symfony) | Symfony integration |
 | [`laulamanapps/receipt-printer-cloudprnt-symfony`](https://github.com/LauLamanApps/receipt-printer-cloudprnt-symfony) | Star CloudPRNT for Symfony: endpoints, events, Doctrine storage |
-| [`laulamanapps/receipt-printer-laravel`](https://github.com/LauLamanApps/receipt-printer-laravel) | Laravel integration |
 
 ---
 

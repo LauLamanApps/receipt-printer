@@ -60,13 +60,13 @@ Table of contents
 ### Graphics
 
 > [!Note]
-> Image is not implemented. I am unable to figure out how to compile images to bytecode that the printer understands.
+> Images need the `ext-gd` PHP extension.
 
 | Printer        | Logo  | Image              |
 |----------------|-------|--------------------|
-| Star mC-Print2 | ✅     | ❌                   |
-| Star mC-Print3 | ✅     | ❌                   |
-| Star TSP650 II | ✅     | ❌                   |
+| Star mC-Print2 | ✅     | ✅                   |
+| Star mC-Print3 | ✅     | ❓                   |
+| Star TSP650 II | ✅     | ❓                   |
 
 ### Layout
 

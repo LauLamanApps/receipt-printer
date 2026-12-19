@@ -353,7 +353,9 @@ final class ReceiptBuilder
     }
 
     /**
-     * @deprecated I'm unable to get this to work. use LauLamanApps\ReceiptPrinter\logo() for now
+     * Prints an image file in black and white. Width and height are in dots;
+     * with height 0 the aspect ratio is kept. An image that is too wide for the
+     * paper is scaled down.
      */
     public function imageFile(string $path, $with, $height, ?int $scale = 1)
     {

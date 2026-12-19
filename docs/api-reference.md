@@ -217,3 +217,14 @@ Prints a stored printer logo.
 | ----------------- | ----------------- | --------------------------- |
 | `new Logo(2);`    | `$b->logo(2);`    | Logo #2 printed             |
 | `new Logo(3, 2);` | `$b->logo(3, 2);` | Logo #3 printed at 2x scale |
+
+### `LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageFile`
+
+Prints an image file in black and white. Width and height are in dots; an image that is too wide for the paper is scaled
+down. Requires the `ext-gd` PHP extension.
+
+| Command                                 | Builder                                | Result                                      |
+|-----------------------------------------|----------------------------------------|---------------------------------------------|
+| `new ImageFile('logo.png', 384, 0);`    | `$b->imageFile('logo.png', 384, 0);`   | 384 dots wide, height keeps the proportions |
+| `new ImageFile('logo.png', 100, 50);`   | `$b->imageFile('logo.png', 100, 50);`  | 100 x 50 dots                               |
+| `new ImageFile('logo.png', 100, 0, 2);` | `$b->imageFile('logo.png', 100, 0, 2);`| Printed at 2x scale                         |
