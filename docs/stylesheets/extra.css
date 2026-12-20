@@ -1,0 +1,16 @@
+/* Links, buttons and highlights in process cyan, dark enough to read on white */
+[data-md-color-scheme="default"][data-md-color-primary] {
+  --md-primary-fg-color: #006f99;
+  --md-typeset-a-color: #006f99;
+  --md-accent-fg-color: #005678;
+  --md-accent-fg-color--transparent: #00a3e01a;
+}
+[data-md-color-scheme="slate"][data-md-color-primary] {
+  --md-primary-fg-color: #006f99;
+  --md-typeset-a-color: #4cc3f0;
+  --md-accent-fg-color: #4cc3f0;
+  --md-accent-fg-color--transparent: #00a3e026;
+}
+
+/* Receipts next to their code */
+.receipt { max-width: 340px; width: 100%; border: 1px solid #cfd7dc; }

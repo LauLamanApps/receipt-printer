@@ -22,6 +22,9 @@
   "require": {
     "php": "^8.2"
   },
+  "suggest": {
+    "ext-curl": "Required to print images from a http(s) URL (HttpImageFetcher)"
+  },
   "require-dev": {
     "phpunit/phpunit": "^11",
     "php-mock/php-mock-phpunit": "^2.14"

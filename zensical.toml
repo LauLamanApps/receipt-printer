@@ -1,0 +1,103 @@
+# Documentation of all receipt-printer packages, see docs/contributing.md
+[project]
+site_name = "Receipt Printer"
+site_url = "https://laulamanapps.github.io/receipt-printer/"
+site_description = "Print receipts straight from PHP, without a printer driver on the operating system. With Symfony, Laravel or plain PHP."
+site_author = "LauLamanApps"
+copyright = "Released under the MIT license"
+repo_url = "https://github.com/LauLamanApps/receipt-printer"
+repo_name = "LauLamanApps/receipt-printer"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+site_dir = "site"
+extra_css = ["stylesheets/extra.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = "getting-started.md" },
+  { "Receipts" = [
+    { "Build a receipt" = "building-receipts.md" },
+    { "Images and logos" = "images-and-logos.md" },
+    { "Star Document Markup" = "markup.md" },
+    { "API reference" = "api-reference.md" },
+  ] },
+  { "Printers" = [
+    { "Connections" = "connections.md" },
+    { "Star driver" = "star-driver.md" },
+    { "Print from the browser" = "browser.md" },
+    { "Tested printers" = "tested-printers.md" },
+  ] },
+  { "Frameworks" = [
+    { "Symfony" = "frameworks/symfony.md" },
+    { "Laravel" = "frameworks/laravel.md" },
+  ] },
+  { "CloudPRNT" = [
+    { "How it works" = "cloudprnt/index.md" },
+    { "Set up Symfony" = "cloudprnt/symfony.md" },
+    { "Set up Laravel" = "cloudprnt/laravel.md" },
+    { "Set up plain PHP" = "cloudprnt/php.md" },
+    { "Printers and jobs" = "cloudprnt/printers-and-jobs.md" },
+    { "Events" = "cloudprnt/events.md" },
+    { "Security" = "cloudprnt/security.md" },
+  ] },
+  { "Extend" = "extending.md" },
+  { "Contribute" = "contributing.md" },
+]
+
+[project.theme]
+language = "en"
+font = false # no requests to Google
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[project.theme.icon]
+logo = "lucide/receipt"
+repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.pygments_lang_class = true
+# Highlight PHP without an opening tag
+pymdownx.highlight.extend_pygments_lang = [
+  { name = "php", lang = "php", options = { startinline = true } },
+]
+pymdownx.inlinehilite = {}
+pymdownx.quotes.callouts = true
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true

@@ -31,3 +31,8 @@ psalm.xml
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Documentation
+/site/
+/.cache/
+/.venv/

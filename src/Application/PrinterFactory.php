@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace LauLamanApps\ReceiptPrinter\Application;
 
+use LauLamanApps\ReceiptPrinter\Domain\Contract\ConfigurablePrinterDriverInterface;
 use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
 use LauLamanApps\ReceiptPrinter\Domain\PrinterSettings;
 use LauLamanApps\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
@@ -42,6 +45,41 @@ final readonly class PrinterFactory
         return new self(...[
             (new PrinterDriverFactory())->create()
         ]);
+    }
+
+    /**
+     * The settings for a model by its name, from the first driver that has it
+     *
+     * @throws \InvalidArgumentException when no driver has the model
+     */
+    public function settings(string $model, PaperWidth $paperWidth): PrinterSettings
+    {
+        $names = [];
+        foreach ($this->printerDrivers as $driver) {
+            if (!$driver instanceof ConfigurablePrinterDriverInterface) {
+                continue;
+            }
+            foreach ($driver->getModels() as $candidate) {
+                if ($candidate->value === $model) {
+                    return $driver->createSettings($candidate, $paperWidth);
+                }
+                $names[] = $candidate->value;
+            }
+        }
+
+        throw new \InvalidArgumentException(sprintf(
+            'Unknown printer model "%s". Models of the installed drivers: %s.',
+            $model,
+            implode(', ', $names) ?: '(none)'
+        ));
+    }
+
+    /**
+     * Build a printer with any transport, such as your own
+     */
+    public function transport(PrinterSettings $settings, PrinterTransportInterface $transport): Printer
+    {
+        return new Printer($settings, $this->getDriver($settings->model), $transport);
     }
 
     /**

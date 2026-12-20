@@ -149,7 +149,7 @@ An image file on the server.
 
 An image from a `http`, `https` or base64 `data` URL. Your server downloads it, not the printer. Without a
 width one pixel becomes one dot; the proportions are always kept. Downloading must be enabled in the driver,
-see [Images from a URL](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics#images-from-a-url).
+see [Images from a URL](./star-driver.md#images-from-a-url).
 
 | Command | Builder | Result |
 |---|---|---|

@@ -6,7 +6,9 @@ namespace Tests\Unit\LauLamanApps\ReceiptPrinter\Application;
 
 use LauLamanApps\ReceiptPrinter\Application\Printer;
 use LauLamanApps\ReceiptPrinter\Application\PrinterFactory;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\ConfigurablePrinterDriverInterface;
 use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterDriverInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterModelInterface;
@@ -120,5 +122,29 @@ final class PrinterFactoryTest extends TestCase
         $this->expectExceptionMessageMatches('/receipt-printer-driver-star-micronics/');
 
         PrinterFactory::create();
+    }
+
+    #[Test]
+    public function itFindsTheSettingsOfAModelByName(): void
+    {
+        $driver = $this->createStub(ConfigurablePrinterDriverInterface::class);
+        $driver->method('getModels')->willReturn([FakePrinterModel::TEST]);
+        $driver->method('createSettings')->willReturn($this->settings);
+
+        $factory = new PrinterFactory($this->createStub(PrinterDriverInterface::class), $driver);
+
+        $this->assertSame($this->settings, $factory->settings('test-model', PaperWidth::SMALL));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown printer model "nope". Models of the installed drivers: test-model.');
+        $factory->settings('nope', PaperWidth::SMALL);
+    }
+
+    #[Test]
+    public function itBuildsAPrinterWithAnyTransport(): void
+    {
+        $transport = $this->createStub(PrinterTransportInterface::class);
+
+        $this->assertSame($transport, $this->transportOf($this->factory->transport($this->settings, $transport)));
     }
 }
