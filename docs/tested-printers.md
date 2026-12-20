@@ -65,11 +65,14 @@ $printer = $factory->usb($settings, '/dev/usb/lp0');
 > [!Note]
 > Images need the `ext-gd` PHP extension.
 
-| Printer        | Logo | Image file | Image URL |
-|----------------|------|------------|-----------|
-| Star mC-Print2 | ✅    | ✅          | ❓         |
-| Star mC-Print3 | ✅    | ❓          | ❓         |
-| Star TSP650 II | ✅    | ❓          | ❓         |
+| Printer        | Logo | Image file | Image from a string | Image from a web address |
+|----------------|------|------------|---------------------|--------------------------|
+| Star mC-Print2 | ✅    | ✅          | ✅                   | ❓                        |
+| Star mC-Print3 | ✅    | ❓          | ❓                   | ❓                        |
+| Star TSP650 II | ✅    | ❓          | ❓                   | ❓                        |
+
+An [image from a string](images-and-logos.md#an-image-in-a-string) is a `data:` URL. It was tested with a PNG, at its own
+size and at 100% of the width.
 
 ### Layout
 
