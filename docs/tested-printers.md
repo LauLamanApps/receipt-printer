@@ -6,45 +6,48 @@ Table of contents
 
 ## Star Micronics
 
+✅ tested on the printer, ❌ does not work, ❓ not tested yet.
+
 ### Star mC-Print2
-| Paper With | ✅ Small  | ❌ Large |
-|------------|----------|---------|
 
-| Connection |  ❓ Bluetooth | ❓Cups | ❓ IPP | ✅ Socket (TCP) | ✅ USB |
-|------------|----------------|-------------|------------|----------------|------|
+| Paper width | ✅ Small (58 mm) | ❌ Large (80 mm), the printer has no such paper |
+|-------------|-----------------|------------------------------------------------|
 
-  ```php
-  # Example (tested on macOS)
-  $printer = $this->printerFactory->socket(
-      PrinterModel::STAR_MC_PRINT2,
-      PaperWidth::SMALL,
-      '192.168.0.111'
-  );
-  ```
+| Connection | ❓ Bluetooth | ❓ CUPS | ❓ IPP | ✅ Socket (TCP) | ✅ USB (Linux) | ✅ CloudPRNT |
+|------------|-------------|--------|-------|----------------|---------------|-------------|
 
 ```php
-  # Example (tested on linux)
-  $printer = $this->printerFactory->usb(
-      PrinterModel::STAR_MC_PRINT2,
-      PaperWidth::SMALL,
-      '/dev/usb/lp0',
-  );
-  ```
+use LauLamanApps\ReceiptPrinter\Application\PrinterFactory;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
+use LauLamanApps\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
+use LauLamanApps\ReceiptPrinter\StarMicronics\PrinterModel;
+use LauLamanApps\ReceiptPrinter\StarMicronics\PrinterSettingsFactory;
+
+$factory = new PrinterFactory((new PrinterDriverFactory())->create());
+$settings = (new PrinterSettingsFactory())->create(PrinterModel::MC_PRINT2, PaperWidth::SMALL);
+
+$printer = $factory->socket($settings, '192.168.0.111'); // tested on macOS
+$printer = $factory->usb($settings, '/dev/usb/lp0');     // tested on Linux
+```
+
+CloudPRNT needs [`receipt-printer-cloudprnt`](https://github.com/LauLamanApps/receipt-printer-cloudprnt).
+
+### Star mC-Print3
+
+Not tested on the printer yet.
 
 ### Star TSP650 II
-| Paper With | ✅ Small  | ✅ Large |
-|------------|----------|---------|
 
-| Connection |  ❓ Bluetooth | ❓Cups | ❓ IPP | ❓ Socket (TCP) | ✅ USB |
-|------------|----------------|-------------|------------|----------------|-------|
- ```php
-  # Example (tested on linux)
-  $printer = $this->printerFactory->usb(
-      PrinterModel::STAR_MC_PRINT2,
-      PaperWidth::SMALL,
-      '/dev/rfcomm0',
-  );
-  ```
+| Paper width | ✅ Small (58 mm) | ✅ Large (80 mm) |
+|-------------|-----------------|-----------------|
+
+| Connection | ❓ Bluetooth | ❓ CUPS | ❓ IPP | ❓ Socket (TCP) | ✅ USB (Linux) | ❓ CloudPRNT |
+|------------|-------------|--------|-------|----------------|---------------|-------------|
+
+```php
+$settings = (new PrinterSettingsFactory())->create(PrinterModel::TSP650_II, PaperWidth::LARGE);
+$printer = $factory->usb($settings, '/dev/usb/lp0');
+```
 
 <hr>
 
@@ -62,19 +65,19 @@ Table of contents
 > [!Note]
 > Images need the `ext-gd` PHP extension.
 
-| Printer        | Logo  | Image              |
-|----------------|-------|--------------------|
-| Star mC-Print2 | ✅     | ✅                   |
-| Star mC-Print3 | ✅     | ❓                   |
-| Star TSP650 II | ✅     | ❓                   |
+| Printer        | Logo | Image file | Image URL |
+|----------------|------|------------|-----------|
+| Star mC-Print2 | ✅    | ✅          | ❓         |
+| Star mC-Print3 | ✅    | ❓          | ❓         |
+| Star TSP650 II | ✅    | ❓          | ❓         |
 
 ### Layout
 
-| Printer        | Align | Bold | Column | Font | Invert | Magnify | Margin | Separator | Text | Underline | Upperline | UpsideDown |
-|----------------|-------|------|--------|------|--------|---------|--------|-----------|------|-----------|-----------|------------|
-| Star mC-Print2 | ✅     | ✅    | ✅      | ✅    | ✅      | ✅       | ✅      | ✅         | ✅    | ✅         | ✅         | ✅          |
-| Star mC-Print3 | ✅     | ✅    | ✅      | ✅    | ✅      | ✅       | ✅      | ✅         | ✅    | ✅         | ✅         | ✅          |
-| Star TSP650 II | ✅     | ✅    | ✅      | ✅    | ✅      | ✅       | ✅      | ✅         | ✅    | ✅         | ✅         | ✅          |
+| Printer        | Align | Bold | Column | Font | Invert (upside down) | Magnify | Margin | Negative | Separator | Text | Underline | Upperline |
+|----------------|-------|------|--------|------|--------|---------|--------|----------|-----------|------|-----------|-----------|
+| Star mC-Print2 | ✅     | ✅    | ✅      | ✅    | ✅      | ✅       | ❓      | ✅        | ✅         | ✅    | ✅         | ✅         |
+| Star mC-Print3 | ✅     | ✅    | ✅      | ✅    | ✅      | ✅       | ❓      | ✅        | ✅         | ✅    | ✅         | ✅         |
+| Star TSP650 II | ✅     | ✅    | ✅      | ✅    | ✅      | ✅       | ❓      | ✅        | ✅         | ✅    | ✅         | ✅         |
 
 ### Paper
 

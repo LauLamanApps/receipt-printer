@@ -1,242 +1,192 @@
 # API Reference
 
-## Table of Contents
+Every command is a plain object in `LauLamanApps\ReceiptPrinter\Domain\Command`. Build a receipt from
+commands, or let the `ReceiptBuilder` (`$b` below) create them:
 
-* [Paper Commands](#paper-commands)
-* [Barcode and QR Code Commands](#barcode-and-qr-code-commands)
-* [Layout Commands](#layout-commands)
-* [Graphics Commands](#graphics-commands)
+```php
+use LauLamanApps\ReceiptPrinter\Domain\ReceiptBuilder;
 
----
+$b = ReceiptBuilder::create();
+// ... add commands
+$receipt = $b->build();
+```
 
-## Paper Commands
+Methods that take an optional text, such as `bold()`, wrap that text. Without it they open a block that
+`->end()` closes:
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\Cut`
+```php
+$b->bold('One line');            // Bold(Text('One line'))
+$b->bold()->text('A')->newline()->text('B')->end();
+```
 
-Cuts the paper and optionally feeds it forward. Can perform a full or partial cut depending on printer support.
+Which commands a printer supports is in [tested printers](./tested-printers.md).
 
-| Command                                                               | Builder                                                               | Result                     |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------- |
-| <pre><code class="language-php">new Cut();</code></pre>               | <pre><code class="language-php">$b->cut();</code></pre>               | Feed and cut paper         |
-| <pre><code class="language-php">new Cut(feed: false);</code></pre>    | <pre><code class="language-php">$b->cut(feed: false);</code></pre>    | Just cut paper             |
-| <pre><code class="language-php">new Cut(partial: false);</code></pre> | <pre><code class="language-php">$b->cut(partial: false);</code></pre> | Feed and partial cut paper |
+## Table of contents
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\Feed`
-
-Feeds the paper a specified number of lines without cutting.
-
-| Command                                                   | Builder                                                   | Result                |
-| --------------------------------------------------------- | --------------------------------------------------------- | --------------------- |
-| <pre><code class="language-php">new Feed();</code></pre>  | <pre><code class="language-php">$b->feed();</code></pre>  | Feed paper by 1 line  |
-| <pre><code class="language-php">new Feed(3);</code></pre> | <pre><code class="language-php">$b->feed(3);</code></pre> | Feed paper by 3 lines |
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\OpenDrawer`
-
-Opens the cash drawer connected to the printer.
-
-| Command                                                        | Builder                                                        | Result           |
-| -------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
-| <pre><code class="language-php">new OpenDrawer();</code></pre> | <pre><code class="language-php">$b->openDrawer();</code></pre> | Open cash drawer |
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\PrintDensity`
-
-Adjusts the print density (darker or lighter) for the printer (-3 to +3).
-
-| Command                                                            | Builder                                                            | Result                 |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------- |
-| <pre><code class="language-php">new PrintDensity();</code></pre>   | <pre><code class="language-php">$b->printDensity();</code></pre>   | Default density (0)    |
-| <pre><code class="language-php">new PrintDensity(2);</code></pre>  | <pre><code class="language-php">$b->printDensity(2);</code></pre>  | Increase print density |
-| <pre><code class="language-php">new PrintDensity(-1);</code></pre> | <pre><code class="language-php">$b->printDensity(-1);</code></pre> | Decrease print density |
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Paper\PrintSpeed`
-
-Sets the printing speed of the printer.
-
-| Command                                                                         | Builder                                                                         | Result               |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------- |
-| <pre><code class="language-php">new PrintSpeed();</code></pre>                  | <pre><code class="language-php">$b->printSpeed();</code></pre>                  | Default speed (HIGH) |
-| <pre><code class="language-php">new PrintSpeed(PrinterSpeed::LOW);</code></pre> | <pre><code class="language-php">$b->printSpeed(PrinterSpeed::LOW);</code></pre> | Slow printing        |
+* [Text and layout](#text-and-layout)
+* [Style](#style)
+* [Paper and cash drawer](#paper-and-cash-drawer)
+* [Barcodes](#barcodes)
+* [Logos and images](#logos-and-images)
+* [Sound](#sound)
+* [Commands without a builder method](#commands-without-a-builder-method)
 
 ---
 
-## Barcode and QR Code Commands
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\Barcode`
-
-Prints a standard barcode with configurable type, width, height, and human-readable text.
-
-| Command                                                                                                | Builder                                                                                                 | Result                                   |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| <pre><code class="language-php">new Barcode("123456");</code></pre>                                     | <pre><code class="language-php">$b->barcode("123456");</code></pre>                                     | CODE39 barcode with default width/height |
-| <pre><code class="language-php">new Barcode("123456", BarcodeType::CODE128, 3, 100, true);</code></pre> | <pre><code class="language-php">$b->barcode("123456", BarcodeType::CODE128, 3, 100, true);</code></pre> | Custom barcode                           |
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\GS1DataBarExpanded`
-
-Prints a GS1 DataBar Expanded barcode.
-
-| Command                                                                                   | Builder                                                                            | Result              |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------- |
-| <pre><code class="language-php">new GS1DataBarExpanded("012345678901234567");</code></pre> | <pre><code class="language-php">$b->gs1DataBar("012345678901234567");</code></pre> | GS1 DataBar barcode |
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\Pdf417`
-
-Prints a PDF417 2D barcode with ECC and size configuration.
-
-| Command                                                                           | Builder                                                                            | Result         |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------- |
-| <pre><code class="language-php">new Pdf417("Data");</code></pre>                   | <pre><code class="language-php">$b->pdf417("Data");</code></pre>                   | PDF417 barcode |
-| <pre><code class="language-php">new Pdf417("Data", 3, 2, 3, 0, 1, 2);</code></pre> | <pre><code class="language-php">$b->pdf417("Data", 3, 2, 3, 0, 1, 2);</code></pre> | Custom PDF417  |
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Barcode\QRCode`
-
-Prints a QR code with configurable size and error correction.
-
-| Command                                                                                         | Builder                                                                                          | Result                   |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------ |
-| <pre><code class="language-php">new QRCode("WIFI:T:nopass;S:SSID;;");</code></pre>               | <pre><code class="language-php">$b->qrCode("WIFI:T:nopass;S:SSID;;");</code></pre>               | Default size & MEDIUM EC |
-| <pre><code class="language-php">new QRCode("Data", 8, QRCodeErrorCorrection::HIGH);</code></pre> | <pre><code class="language-php">$b->qrCode("Data", 8, QRCodeErrorCorrection::HIGH);</code></pre> | Large QR with high EC    |
-
----
-
-## Layout Commands
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Align`
-Centers or aligns child text/commands.
+## Text and layout
 
 | Command | Builder | Result |
-|---------|---------|--------|
-| <pre><code class="language-php">new Align(Alignment::CENTER, new Text('Hello'));</code></pre> | <pre><code class="language-php">$b->align(Alignment::CENTER)->text('Hello')->end();</code></pre> | Centered text block |
+|---|---|---|
+| `new Draw\Text('Hello')` | `$b->text('Hello')` | Text, without a line feed |
+| `new Layout\NewLine()` | `$b->newline()` | Line feed |
+| `new Draw\Separator()` | `$b->separator()` | A full line of `-` |
+| `new Draw\Separator('=')` | `$b->separator('=')` | A full line of `=` |
+| `new Draw\Space(3)` | | 3 spaces |
+| `new Layout\Align(Alignment::CENTER, new Draw\Text('Hi'))` | `$b->align(Alignment::CENTER)->text('Hi')->end()` | Centred block (`LEFT`, `CENTER`, `RIGHT`) |
+
+### Margins
+
+`new Draw\Margin(2, 3, new Draw\Text('Hi'))` prints its content with a margin of 2 characters on the left and 3
+on the right. Start it on a new line. The Star driver keeps at least 36 mm to print on.
+
+### Columns
+
+`column()` prints a left and a right text on one line, the right one aligned to the right. Text that does not
+fit wraps, or is replaced by the `short` text of the column.
+
+| Builder | Result |
+|---|---|
+| `$b->column('1 x Cappuccino', '€4.50')` | Item and price |
+| `$b->column('Deposit', fn (ReceiptBuilder $r) => $r->negative('€0.30'))` | A callable builds styled content |
+| `$b->column('Extra', '€1.00', indent: 24)` | Indented by 24 dots (2 characters of font A) |
+
+As a command: `new Draw\Column([new Draw\Text('Item')], [new Draw\Text('€4.50')], short: null, indent: null, spacer: ' ')`.
 
 ---
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Bold`
-Makes contained text bold.
+## Style
 
-| Command                                                                                                           | Builder | Result |
-|-------------------------------------------------------------------------------------------------------------------|---------|--------|
-| <pre><code class="language-php">new Bold(new Text('Hello'));</code></pre>                                          | <pre><code class="language-php">$b->bold('Hello');</code></pre> | Bold text |
-| <pre><code class="language-php">new Bold(<br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->bold()<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Multi-line bold text |
-
----
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Invert`
-Inverts text (white-on-black).
-
-| Command                                                                                                             | Builder | Result |
-|---------------------------------------------------------------------------------------------------------------------|---------|--------|
-| <pre><code class="language-php">new Invert(new Text('Hello'));</code></pre>                                          | <pre><code class="language-php">$b->invert('Hello');</code></pre> | White-on-black text |
-| <pre><code class="language-php">new Invert(<br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->invert()<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Multi-line inverted text |
-
----
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Underline`
-Underlines contained text.
-
-| Command                                                                                                                | Builder | Result |
-|------------------------------------------------------------------------------------------------------------------------|---------|--------|
-| <pre><code class="language-php">new Underline(new Text('Hello'));</code></pre>                                          | <pre><code class="language-php">$b->underline('Hello');</code></pre> | Underlined text |
-| <pre><code class="language-php">new Underline(<br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->underline()<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Multi-line underlined text |
-
----
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Upperline`
-Draws a line above text.
-
-| Command                                                                                                                | Builder | Result |
-|------------------------------------------------------------------------------------------------------------------------|---------|--------|
-| <pre><code class="language-php">new Upperline(new Text('Hello'));</code></pre>                                          | <pre><code class="language-php">$b->upperline('Hello');</code></pre> | Line above text |
-| <pre><code class="language-php">new Upperline(<br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->upperline()<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Multi-line upperline text |
-
----
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\UpsideDown`
-Rotates text upside down.
-
-| Command                                                                                                                 | Builder | Result |
-|-------------------------------------------------------------------------------------------------------------------------|---------|--------|
-| <pre><code class="language-php">new UpsideDown(new Text('Hello'));</code></pre>                                          | <pre><code class="language-php">$b->upsideDown('Hello');</code></pre> | Rotated text |
-| <pre><code class="language-php">new UpsideDown(<br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->upsideDown()<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Multi-line rotated text |
-
----
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Magnify`
-Enlarges text horizontally and/or vertically.
-
-| Command                                                                                                                    | Builder                                                                                                                    | Result                                    |
-|----------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
-| <pre><code class="language-php">new Magnify(2, null, new Text('Hello'));</code></pre>                                      | <pre><code class="language-php">$b->magnify(2, text: 'Hello');</code></pre>                                                | Enlarged text by 2x                       |
-| <pre><code class="language-php">new Magnify(2, 3, <br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->magnify(2, 3)<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Enlarged text 2x in with and 3x in height |
-| <pre><code class="language-php">new Magnify(1, 2, <br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->magnify(1, 2)<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Enlarged text 1x in with and 2x in height |
-
----
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Font`
-Changes font type.
-
-| Command                                                                                                                             | Builder                                                                                                                             | Result |
-|-------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|--------|
-| <pre><code class="language-php">new Font(FontType::FONT_B, new Text('Hello'));</code></pre>                                          | <pre><code class="language-php">$b->font(FontType::FONT_B, 'Hello');</code></pre>                                    | Text in FONT_B |
-| <pre><code class="language-php">new Font(FontType::FONT_B, <br>    new Text('Line 1'),<br>    new Text('Line 2')<br>);</code></pre> | <pre><code class="language-php">$b->font(FontType::FONT_B)<br>    ->text('Line 1')<br>    ->text('Line 2')<br>->end();</code></pre> | Multi-line text in FONT_B |
-
----
-
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Text`
-Prints a single line of text (leaf command).
+All style commands are blocks in `Domain\Command\Style`.
 
 | Command | Builder | Result |
-|---------|---------|--------|
-| <pre><code class="language-php">new Text('Hello');</code></pre> | <pre><code class="language-php">$b->text('Hello');</code></pre> | Leaf text |
+|---|---|---|
+| `new Bold(new Text('Hi'))` | `$b->bold('Hi')` | Bold |
+| `new Underline(new Text('Hi'))` | `$b->underline('Hi')` | Underlined |
+| `new Upperline(new Text('Hi'))` | `$b->upperline('Hi')` | Line above the text |
+| `new Negative(new Text('Hi'))` | `$b->negative('Hi')` | White on black |
+| `new Invert(new Text('Hi'))` | `$b->invert('Hi')` or `$b->upsideDown('Hi')` | Upside down |
+| `new Font(FontType::B, new Text('Hi'))` | `$b->font(FontType::B, 'Hi')` | Font `A`, `B` or `C`, if the printer has it |
+| `new Magnify(2, null, new Text('Hi'))` | `$b->magnify(2, text: 'Hi')` | 2x wide and 2x high |
+| `new Magnify(1, 2, new Text('Hi'))` | `$b->magnify(1, 2, 'Hi')` | Normal width, 2x high |
+
+Blocks can be nested:
+
+```php
+$b->bold()->magnify(3, text: 'WiFi')->end();
+```
 
 ---
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Separator`
-Prints a horizontal separator line.
+## Paper and cash drawer
+
+All in `Domain\Command\Action`.
 
 | Command | Builder | Result |
-|---------|---------|--------|
-| <pre><code class="language-php">new Separator();</code></pre> | <pre><code class="language-php">$b->separator();</code></pre> | Separator line |
+|---|---|---|
+| `new Feed()` | `$b->feed()` | Feed 1 line |
+| `new Feed(3)` | `$b->feed(3)` | Feed 3 lines |
+| `new Cut()` | `$b->cut()` | Feed and cut |
+| `new Cut(partial: true)` | `$b->cut(partial: true)` | Feed and partial cut |
+| `new Cut(feed: false)` | `$b->cut(feed: false)` | Cut without feeding |
+| `new OpenDrawer()` | `$b->openDrawer()` | Open the cash drawer |
+| `new PrintDensity(2)` | | Darker print, from -3 (lighter) to +3 (darker) |
+| `new PrintSpeed(PrinterSpeed::LOW)` | | Print speed: `HIGH` (default), `MEDIUM` or `LOW` |
 
 ---
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Column`
-Prints text in two columns.
+## Barcodes
 
-| Command                                                                                                                  | Builder | Result |
-|--------------------------------------------------------------------------------------------------------------------------|---------|--------|
-| <pre><code class="language-php">new Column(<br>    [new Text('1 x Item')],<br>    [new Text('€4.50')]<br>);</code></pre> | <pre><code class="language-php">$b->column([new Text('1 x Item')], [new Text('€4.50')]);</code></pre> | Two-column layout |
+All in `Domain\Command\Draw`.
+
+| Command | Builder | Result |
+|---|---|---|
+| `new Barcode('123456')` | `$b->barcode('123456')` | CODE39, module width 2, height 162 dots, with the text below |
+| `new Barcode('123456', BarcodeType::CODE128, 3, 100, false)` | `$b->barcode('123456', BarcodeType::CODE128, 3, 100, false)` | Custom type, width, height, no text |
+| `new QRCode('https://example.com')` | `$b->qrCode('https://example.com')` | QR code, cell size 5, error correction `MEDIUM` |
+| `new QRCode('Data', 8, QRCodeErrorCorrection::HIGH)` | `$b->qrCode('Data', 8, QRCodeErrorCorrection::HIGH)` | Larger QR code with more error correction |
+| `new Pdf417('Data')` | `$b->pdf417('Data')` | PDF417 |
+| `new GS1DataBarExpanded('0112345678901231')` | `$b->gs1DataBarExpanded('0112345678901231')` | GS1 DataBar Expanded |
+
+Barcode types: `UPC_E`, `UPC_A`, `EAN8`, `EAN13`, `CODE39`, `ITF`, `CODE128`, `CODE93`.
 
 ---
 
-## Graphics Commands
+## Logos and images
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Graphics\Logo`
+All in `Domain\Command\Draw`. Images need the `ext-gd` PHP extension; the driver dithers them to black and
+white and never prints them wider than the paper.
 
-Prints a stored printer logo.
+### Logo
 
-| Command           | Builder           | Result                      |
-| ----------------- | ----------------- | --------------------------- |
-| `new Logo(2);`    | `$b->logo(2);`    | Logo #2 printed             |
-| `new Logo(3, 2);` | `$b->logo(3, 2);` | Logo #3 printed at 2x scale |
+A logo stored in the printer's memory, e.g. with Star's setup utility.
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageFile`
+| Command | Builder | Result |
+|---|---|---|
+| `new Logo(2)` | `$b->logo(2)` | Logo 2 |
+| `new Logo(3, 2)` | `$b->logo(3, 2)` | Logo 3 at 2x scale |
 
-Prints an image file in black and white. Width and height are in dots; an image that is too wide for the paper is scaled
-down. Requires the `ext-gd` PHP extension.
+### ImageFile
 
-| Command                                 | Builder                                | Result                                      |
-|-----------------------------------------|----------------------------------------|---------------------------------------------|
-| `new ImageFile('logo.png', 384, 0);`    | `$b->imageFile('logo.png', 384, 0);`   | 384 dots wide, height keeps the proportions |
-| `new ImageFile('logo.png', 100, 50);`   | `$b->imageFile('logo.png', 100, 50);`  | 100 x 50 dots                               |
-| `new ImageFile('logo.png', 100, 0, 2);` | `$b->imageFile('logo.png', 100, 0, 2);`| Printed at 2x scale                         |
+An image file on the server.
 
-### `LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageUrl`
+| Command | Builder | Result |
+|---|---|---|
+| `new ImageFile('logo.png', 384, 0)` | `$b->imageFile('logo.png', 384, 0)` | 384 dots wide, height keeps the proportions |
+| `new ImageFile('logo.png', 100, 50)` | `$b->imageFile('logo.png', 100, 50)` | 100 x 50 dots |
+| `new ImageFile('logo.png', 100, 0, 2)` | `$b->imageFile('logo.png', 100, 0, 2)` | Printed at 2x scale |
 
-An image from a `http`, `https` or base64 `data` URL. Your server downloads it, not the printer. Without a width one pixel
-becomes one dot; the proportions are always kept. Downloading must be enabled in the driver, see
-[Images from a URL](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics#images-from-a-url).
+### ImageUrl
 
-| Command                                                      | Builder                                                     | Result                             |
-|--------------------------------------------------------------|-------------------------------------------------------------|------------------------------------|
-| `new ImageUrl('https://example.com/logo.png');`              | `$b->imageUrl('https://example.com/logo.png');`             | One pixel per dot                  |
-| `new ImageUrl($url, ImageWidth::dots(384));`                 | `$b->imageUrl($url, 384);`                                  | 384 dots wide                      |
-| `new ImageUrl($url, ImageWidth::percent(60), ImageWidth::millimetres(48));` | `$b->imageUrl($url, ImageWidth::percent(60), ImageWidth::millimetres(48));` | 60% of the paper, at least 48 mm |
+An image from a `http`, `https` or base64 `data` URL. Your server downloads it, not the printer. Without a
+width one pixel becomes one dot; the proportions are always kept. Downloading must be enabled in the driver,
+see [Images from a URL](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics#images-from-a-url).
+
+| Command | Builder | Result |
+|---|---|---|
+| `new ImageUrl('https://example.com/logo.png')` | `$b->imageUrl('https://example.com/logo.png')` | One pixel per dot |
+| `new ImageUrl($url, ImageWidth::dots(384))` | `$b->imageUrl($url, 384)` | 384 dots wide |
+| `new ImageUrl($url, ImageWidth::percent(60), ImageWidth::millimetres(48))` | `$b->imageUrl($url, ImageWidth::percent(60), ImageWidth::millimetres(48))` | 60% of the paper, at least 48 mm |
+
+`ImageWidth::fromString('48mm')` also reads `384` and `60%`.
+
+---
+
+## Sound
+
+All in `Domain\Command\Sound`. Many printers need an external buzzer or melody speaker for these.
+
+| Command | Result |
+|---|---|
+| `new Buzzer()` | One beep |
+| `new Buzzer(BuzzerPattern::PATTERN, onTimeMs: 200, offTimeMs: 100)` | Beep pattern |
+| `new MelodySpeaker([['pitch' => 60, 'duration' => 5, 'volume' => 10]], repeat: 2)` | Melody |
+
+---
+
+## Commands without a builder method
+
+Add any command with `send()`, or create a receipt from commands directly:
+
+```php
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\PrintSpeed;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Sound\Buzzer;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterSpeed;
+use LauLamanApps\ReceiptPrinter\Domain\Receipt;
+
+$printer->send([], new PrintSpeed(PrinterSpeed::LOW), new Buzzer());
+
+$printer->print(new Receipt([], [new PrintSpeed(PrinterSpeed::LOW), ...$receipt->getCommands()]));
+```
+
+Any block command can also be opened with `$b->open(Bold::class)`; extra constructor arguments go in the
+second argument, e.g. `$b->open(Magnify::class, [2, 3])`.

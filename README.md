@@ -11,12 +11,14 @@ your hardware (see [Ecosystem](#ecosystem)).
 ### Features
 
 * **Fluent builder API** with block nesting ([api-reference](./docs/api-reference.md))
-* **Text formatting**: bold, negative (invert), underline, upperline, alignment, magnify, font
+* **Text formatting**: bold, white on black, upside down, underline, upperline, alignment, magnify, font
 * **Columns** for items and prices, with wrapping
 * **Separators**, feed, cut and cash-drawer
-* **Logos** (printer-stored) and **images** (rasterised from a file)
+* **Logos** (printer-stored) and **images** from a file or a URL
 * **QR codes**, **PDF417**, **GS1 DataBar** and 1D **barcodes** (EAN13, CODE128, …)
-* **Multiple transports**: socket, USB, CUPS, Bluetooth, IPP
+* **Multiple transports**: socket, USB, CUPS, Bluetooth, IPP, and Star CloudPRNT through
+  [`receipt-printer-cloudprnt`](https://github.com/LauLamanApps/receipt-printer-cloudprnt)
+* **Printer conditions**: paper, cover and errors as reported by the printer
 * **Multiple models** via pluggable drivers ([tested printers](./docs/tested-printers.md))
 
 ---
@@ -46,25 +48,20 @@ wires the driver and transport together for you:
 ```php
 use LauLamanApps\ReceiptPrinter\Application\PrinterFactory;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
+use LauLamanApps\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
 use LauLamanApps\ReceiptPrinter\StarMicronics\PrinterModel;
 use LauLamanApps\ReceiptPrinter\StarMicronics\PrinterSettingsFactory;
+
+// Pass every driver you use; the factory picks the one that supports the model.
+$factory = new PrinterFactory((new PrinterDriverFactory())->create());
 
 // Settings describe the model + paper width (from the driver package)
 $settings = (new PrinterSettingsFactory())->create(PrinterModel::MC_PRINT2, PaperWidth::SMALL);
 
-// create() registers the bundled Star Micronics driver
-$printer = PrinterFactory::create()->socket($settings, '192.168.0.12'); // host, port defaults to 9100
+$printer = $factory->socket($settings, '192.168.0.12'); // port defaults to 9100
 ```
 
-Or inject the driver(s) yourself:
-
-```php
-use LauLamanApps\ReceiptPrinter\Application\PrinterFactory;
-use LauLamanApps\ReceiptPrinter\StarMicronics\Driver\PrinterDriverFactory;
-
-$factory = new PrinterFactory((new PrinterDriverFactory())->create());
-$printer = $factory->socket($settings, '192.168.0.12');
-```
+`PrinterFactory::create()`, which adds the Star driver itself, still works but is deprecated.
 
 ### 2. Choose a transport
 
@@ -74,15 +71,19 @@ Pick the transport that matches how the printer is connected:
 $factory->socket($settings, '192.168.0.12', 9100);   // network
 $factory->usb($settings, '/dev/usb/lp0');             // USB (Linux)
 $factory->cups($settings, 'Star_mC_Print2');          // CUPS queue (macOS/Linux)
-$factory->bluetooth($settings, '00:11:62:00:00:00');  // Bluetooth
-$factory->Ipp($settings, 'ipp://printer.local/...');  // IPP
+$factory->bluetooth($settings, '00:11:62:00:00:00');  // Bluetooth, channel defaults to 1
+$factory->Ipp($settings, 'SERIAL');                   // printer serial number
 ```
+
+The IPP transport sends the job with `lpr` to `usb://Star/mC-Print2?serial=…`, so for now it only
+works for a USB-connected mC-Print2.
 
 You can add your own by implementing
 `LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterTransportInterface`.
 
-> Only the socket transport is verified against real hardware so far. If you can confirm
-> another transport works, please open a GitHub issue.
+> So far the socket and USB transports are tested on real printers, see
+> [tested printers](./docs/tested-printers.md). If you can confirm another transport works,
+> please open a GitHub issue.
 
 ### 3. Print something
 
@@ -180,23 +181,29 @@ $printer->print($receipt);
 ### Printing an image
 
 ```php
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageWidth;
+
 $receipt = ReceiptBuilder::create()
     ->align(Alignment::CENTER)
         ->imageFile(__DIR__.'/logo.png', 384, 0) // width 384 dots, height 0 keeps aspect ratio
+        ->imageUrl('https://example.com/logo.png', ImageWidth::percent(60))
     ->end()
     ->cut(partial: true)
     ->build();
 ```
 
-The driver rasterises the image (Floyd–Steinberg dithering, requires `ext-gd`) and clamps it
-to the printable width.
+The driver rasterises the image (Floyd–Steinberg dithering, requires `ext-gd`) and never prints
+it wider than the paper. Images from a URL are downloaded by your server, which is off until you
+[enable it in the driver](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics#images-from-a-url).
 
 ### Printer conditions
 
 `PrinterCondition` names what a printer can report about itself: offline, cover open,
 paper empty, paper near end, head too hot, cutter, mechanical and unrecoverable errors.
 `stopsPrinting()` is false only for `PaperNearEnd`. A driver reads the conditions from
-its printer's status format: the Star driver decodes the automatic status (ASB).
+its printer's status format: the Star driver decodes the automatic status (ASB), and
+[`receipt-printer-cloudprnt`](https://github.com/LauLamanApps/receipt-printer-cloudprnt#paper-cover-and-errors)
+reports it for every printer that polls.
 
 ---
 
