@@ -191,6 +191,13 @@ $receipt = ReceiptBuilder::create()
 The driver rasterises the image (Floyd–Steinberg dithering, requires `ext-gd`) and clamps it
 to the printable width.
 
+### Printer conditions
+
+`PrinterCondition` names what a printer can report about itself: offline, cover open,
+paper empty, paper near end, head too hot, cutter, mechanical and unrecoverable errors.
+`stopsPrinting()` is false only for `PaperNearEnd`. A driver reads the conditions from
+its printer's status format: the Star driver decodes the automatic status (ASB).
+
 ---
 
 ## Ecosystem
